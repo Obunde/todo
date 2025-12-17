@@ -9,20 +9,13 @@
 
     <el-row :gutter="12">
       <!-- Code 1 -->
-      <el-col :key="issue.id" :span="12" v-for="issue in issues">
-        <el-card class="box-card" shadow="hover" style="margin: 5px 0;">
-          <el-row :gutter="12">
-            <!-- Code 2 -->
-            <el-col :span="21">
-              {{ issue.title }}
-            </el-col>
-            <el-col :span="3">
-              <el-button circle="" icon="el-icon-check" type="success" @click="closeIssue(issue.number)">
-              </el-button>
-            </el-col>
-          </el-row>
-        </el-card>
-      </el-col>
+      <TodoItem 
+        v-for="(issue, index) in issues"
+        :key="'issue-' + issue.id"
+        :todo="issue.title"
+        :index="index"
+        @remove-todo-issue="closeIssue(index)"
+      />
     </el-row>
 
   </div>
@@ -43,6 +36,10 @@
     export default {
         name: 'IssueList',
 
+        components: {
+          TodoItem: () => import('@/components/TodoItem.vue'),
+        },
+
         data() {
         return {
             issues: []
@@ -59,19 +56,19 @@
               console.error('GET ERROR:', err);
           });
           },
-          closeIssue(index){
-              const target = this.issues[index] // --3
-              client.patch(`/issues/${target.number}`, // --4
-                      {
-                          state: 'closed' // --5
-                      },
-                  )
-                  .then(() => {
-                      this.issues.splice(index, 1) // --6
-                  })
-                  .catch((err) => {
-                      console.error('PATCH ERROR:', err.response?.status, err.response?.data);
-                  })
+          closeIssue(index) {
+            const target = this.issues[index];
+
+            client
+              .patch(`/issues/${target.number}`, {
+                state: "closed",
+              })
+              .then(() => {
+                this.issues.splice(index, 1);
+              })
+              .catch((err) => {
+                console.error("PATCH ERROR:", err.response?.status, err.response?.data);
+              });
           },
         reopenIssues()  {
           this.issues.forEach(issue => {
